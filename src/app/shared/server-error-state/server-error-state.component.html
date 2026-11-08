@@ -1,0 +1,43 @@
+<div class="error-page">
+  <div class="illustration">
+    <svg viewBox="0 0 200 160" width="220" height="176">
+      <circle cx="100" cy="80" r="70" fill="#eef2ff" />
+      <rect
+        x="55"
+        y="55"
+        width="90"
+        height="60"
+        rx="8"
+        fill="#fff"
+        stroke="#c7d2fe"
+        stroke-width="2"
+      />
+      <rect x="55" y="55" width="90" height="16" rx="8" fill="#6366f1" />
+      <circle cx="63" cy="63" r="2.5" fill="#fff" />
+      <circle cx="70" cy="63" r="2.5" fill="#fff" />
+      <circle cx="77" cy="63" r="2.5" fill="#fff" />
+      <path d="M75 88l12 12 12-16" stroke="#fca5a5" stroke-width="0" fill="none" />
+      <path
+        d="M95 78l16 16M111 78l-16 16"
+        stroke="#f87171"
+        stroke-width="4"
+        stroke-linecap="round"
+      />
+      <circle
+        cx="103"
+        cy="86"
+        r="20"
+        fill="none"
+        stroke="#f87171"
+        stroke-width="2"
+        stroke-dasharray="3 4"
+      />
+    </svg>
+  </div>
+  <div class="code">500</div>
+  <h1>Something went wrong on our end</h1>
+  <p>Our server hit an unexpected error while handling your request.</p>
+  <div class="actions">
+    <button class="btn primary" (click)="reload()">Try again</button>
+  </div>
+</div>

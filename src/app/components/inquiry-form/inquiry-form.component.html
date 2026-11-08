@@ -1,0 +1,131 @@
+<div class="form-wrapper">
+  @if (isNavigating()) {
+    <app-loading-spinner />
+  }
+
+  <form class="inquiry-form" [formGroup]="inquiryForm" (ngSubmit)="onSubmit()">
+    @if (errorMessage()) {
+      <div class="error-banner">
+        <svg
+          class="error-icon"
+          fill="none"
+          viewBox="0 0 24 24"
+          width="22"
+          height="22"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0
+          1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+          />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+
+          >
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+    <div class="form-group">
+      <label for="nationalId">National Id</label>
+      <input
+        type="text"
+        id="nationalId"
+        name="nationalId"
+        placeholder="Enter National Id"
+        formControlName="nationalId"
+      />
+      @if (inquiryForm.get('nationalId')?.invalid && inquiryForm.get('nationalId')?.touched) {
+        <small class="error-text"> National Id is required and must be exactly 10 digits. </small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="dateOfBirth">Date of Birth</label>
+      <input type="date" id="dateOfBirth" name="dateOfBirth" formControlName="dateOfBirth" />
+      @if (inquiryForm.get('dateOfBirth')?.touched || inquiryForm.get('dateOfBirth')?.dirty) {
+        @if (inquiryForm.get('dateOfBirth')?.errors?.['required']) {
+          <small class="error-text"> Date of birth is required. </small>
+        } @else if (inquiryForm.get('dateOfBirth')?.errors?.['futureDateNotAllowed']) {
+          <small class="error-text"> Date of birth must be in the past. </small>
+        }
+      }
+    </div>
+
+    <div class="toggle-container">
+      <label class="toggle-option">
+        <input type="radio" formControlName="inquiryType" value="sequence" />
+        <span>Sequence Number</span>
+      </label>
+      <label class="toggle-option">
+        <input type="radio" formControlName="inquiryType" value="plate" />
+        <span>Plate</span>
+      </label>
+    </div>
+
+    @if (inquiryForm.get('inquiryType')?.value === 'sequence') {
+      <div class="form-group">
+        <label for="sequenceNumber">Sequence Number</label>
+        <input
+          type="text"
+          id="sequenceNumber"
+          name="sequenceNumber"
+          placeholder="Enter Sequence Number"
+          formControlName="sequenceNumber"
+        />
+        @if (
+          inquiryForm.errors?.['sequenceNumberRequired'] &&
+          inquiryForm.get('sequenceNumber')?.touched
+        ) {
+          <small class="error-text"> Sequence Number is required. </small>
+        }
+      </div>
+    }
+
+    @if (inquiryForm.get('inquiryType')?.value === 'plate') {
+      <div class="plate-section">
+        <div class="form-group">
+          <label for="plateNumbers">Plate Number</label>
+          <input
+            type="text"
+            id="plateNumbers"
+            name="plateNumbers"
+            placeholder="e.g 1234"
+            formControlName="plateNumbers"
+          />
+          @if (
+            inquiryForm.errors?.['plateNumberRequired'] && inquiryForm.get('plateNumbers')?.touched
+          ) {
+            <small class="error-text"> Plate Number is required. </small>
+          }
+        </div>
+        <div class="form-group">
+          <label for="plateLetters">Plate Letter</label>
+          <input
+            type="text"
+            id="plateLetters"
+            name="plateLetters"
+            placeholder="e.g ABC"
+            formControlName="plateLetters"
+          />
+          @if (
+            inquiryForm.errors?.['plateLetterRequired'] && inquiryForm.get('plateLetters')?.touched
+          ) {
+            <small class="error-text"> Plate Letters is required. </small>
+          }
+          @if (
+            inquiryForm.errors?.['PlateLetterLength'] && inquiryForm.get('plateLetters')?.touched
+          ) {
+            <small class="error-text"> Plate Letters must be exactly 3 characters. </small>
+          }
+        </div>
+      </div>
+    }
+    <div>
+      <button type="submit" class="submit-btn">Inquiry</button>
+    </div>
+  </form>
+</div>

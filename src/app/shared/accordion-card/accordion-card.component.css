@@ -1,0 +1,55 @@
+.accordion-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 6px -px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.accordion-card:hover {
+  border-color: #cbd5e1;
+}
+
+.accordion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  background-color: #f8fafc;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s;
+}
+
+.accordion-header:hover {
+  background-color: #f1f5f9;
+}
+
+.accordion-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.accordion-title h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.icon-symbol {
+  font-size: 18px;
+}
+
+.arrow {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.accordion-body {
+  padding: 24px;
+  border-top: 1px solid #e2e8f0;
+  background-color: #ffffff;
+}

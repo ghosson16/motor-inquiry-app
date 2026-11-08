@@ -1,0 +1,32 @@
+<app-accordion-card title="Vehicle Details" iconClass="bi bi-car-front-fill">
+  <div class="info-grid">
+    <span class="label">Sequence Number:</span>
+    <span class="value">{{ vehicleData()?.sequenceNumber }}</span>
+  </div>
+  <div class="info-item">
+    <span class="label">Plate:</span>
+    <span class="value plate-badge"
+      >{{ vehicleData()?.plateNumbers }} {{ vehicleData()?.plateLetters }}</span
+    >
+  </div>
+  <div class="info-item">
+    <span class="label">Make:</span>
+    <span class="value">{{ vehicleData()?.make }}</span>
+  </div>
+  <div class="info-item">
+    <span class="label">model:</span>
+    <span class="value">{{ vehicleData()?.model }}</span>
+  </div>
+  <div class="info-item">
+    <span class="label">Model Year:</span>
+    <span class="value">{{ vehicleData()?.modelYear }}</span>
+  </div>
+  <div class="info-item">
+    <span class="label">Color:</span>
+    <span class="value">{{ vehicleData()?.color }}</span>
+  </div>
+  <div class="info-item">
+    <span class="label">Chassis Number:</span>
+    <span class="value">{{ vehicleData()?.chassisNumber }}</span>
+  </div>
+</app-accordion-card>

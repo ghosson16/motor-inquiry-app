@@ -1,0 +1,22 @@
+<app-accordion-card title="Addresses" iconClass="bi bi-pin-map-fill">
+  @if (addressesData() && addressesData()!.length > 0) {
+    @for (address of addressesData(); track $index) {
+      <div class="address-card-item">
+        <div class="info-item">
+          <span class="label">City:</span>
+          <span class="value">{{ address.city }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Street:</span>
+          <span class="value">{{ address.street }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">Building Number:</span>
+          <span class="value">{{ address.buildingNumber }}</span>
+        </div>
+      </div>
+    }
+  } @else {
+    <p class="no-data">No Addresses found</p>
+  }
+</app-accordion-card>
