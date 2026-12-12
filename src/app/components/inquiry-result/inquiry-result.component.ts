@@ -11,5 +11,6 @@ import { VehicleSectionComponent } from './vehicle-section/vehicle-section.compo
   templateUrl: './inquiry-result.component.html',
 })
 export class InquiryResultComponent {
-  resultData = input.required<ApiResponse<InquiryResponse>>();
+  result = input.required<InquiryResponse>();
+
 }

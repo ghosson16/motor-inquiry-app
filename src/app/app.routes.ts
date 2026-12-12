@@ -1,39 +1,31 @@
 import { Routes } from '@angular/router';
-import { inquiryErrorMessage, inquiryResultResolver } from './resolver/inquiry.resolver';
-import { InquiryFormComponent } from './components/inquiry-form/inquiry-form.component';
+import { inquiryResultResolver } from './resolver/inquiry.resolver';
 
 export const routes: Routes = [
   {
-    path: '',
-    component: InquiryFormComponent,
-  },
-  {
-    path: 'inquiry-form/:error-message',
-    component: InquiryFormComponent,
-    resolve: {
-      errorMessage: inquiryErrorMessage,
-    },
+    path: 'inquiry-form',
+    loadComponent: () =>
+      import('./components/inquiry-form/inquiry-form.component').then(
+        (m) => m.InquiryFormComponent,
+      ),
   },
   {
     path: 'result',
     loadComponent: () =>
       import('./components/inquiry-result/inquiry-result.component').then(
-        (mod) => mod.InquiryResultComponent,
+        (m) => m.InquiryResultComponent,
       ),
     resolve: {
-      resultData: inquiryResultResolver,
+      result: inquiryResultResolver,
     },
   },
-
   {
-    path: 'server-error',
-    loadComponent: () =>
-      import('./shared/server-error-state/server-error-state.component').then(
-        (mod) => mod.ServerErrorStateComponent,
-      ),
+    path: '',
+    redirectTo: 'inquiry-form',
+    pathMatch: 'full',
   },
   {
     path: '**',
-    redirectTo: '',
+    redirectTo: 'inquiry-form',
   },
 ];

@@ -21,7 +21,7 @@ export interface InquiryResponse {
 
 export interface citizen {
   nationalId: string;
-  dateOfBirth: Date;
+  dateOfBirth: string;
   fullName: string;
   gender: string;
   nationality: string;

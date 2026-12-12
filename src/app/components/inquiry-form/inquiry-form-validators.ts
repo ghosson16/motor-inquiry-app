@@ -9,30 +9,57 @@ export const inquiryValidator: ValidatorFn = (
   const plateLetters = control.get('plateLetters')?.value;
 
   if (inquiryType === 'sequence') {
-    if (!sequenceNumber || sequenceNumber.trim() === '') {
+    if (!sequenceNumber?.trim()) {
       return { sequenceNumberRequired: true };
     }
-  } else if (inquiryType === 'plate') {
-    if (!plateNumbers || plateNumbers.trim() === '') {
-      if (!plateLetters || plateLetters.trim() === '') {
-        return { plateNumberRequired: true, plateLetterRequired: true };
-      }
-      return { plateNumberRequired: true };
-    }
 
-    if (plateLetters.trim().length !== 3) {
-      return { PlateLetterLength: true };
+    if (!/^[0-9]{10}$/.test(sequenceNumber.trim())) {
+      return { sequenceNumberInvalid: true };
     }
   }
+
+  if (inquiryType === 'plate') {
+    const errors: ValidationErrors = {};
+
+    if (!plateNumbers?.trim()) {
+      errors['plateNumberRequired'] = true;
+    }
+
+    if (!plateLetters?.trim()) {
+      errors['plateLetterRequired'] = true;
+    } else {
+      const letters = plateLetters.trim();
+
+      if (letters.length !== 3) {
+        errors['PlateLetterLength'] = true;
+      } else if (!/^[A-Za-z]{3}$/.test(letters)) {
+        errors['PlateLetterFormat'] = true;
+      }
+    }
+
+    return Object.keys(errors).length > 0 ? errors : null;
+  }
+
   return null;
 };
 
 export function pastDateValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
-    const selectedDate = new Date(control.value);
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    const selectedDate = new Date(`${value}T00:00:00`);
+
+    if (Number.isNaN(selectedDate.getTime())) {
+      return { invalidDate: true };
+    }
+
     const today = new Date();
-    today.getDate();
-    selectedDate.getDate();
+    today.setHours(0, 0, 0, 0);
+
     if (selectedDate >= today) {
       return { futureDateNotAllowed: true };
     }
