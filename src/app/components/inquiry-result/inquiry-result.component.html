@@ -3,3 +3,68 @@
   <app-address-section [addressesData]="result().addresses" />
   <app-vehicle-section [vehicleData]="result().vehicle" />
 </div>
+
+<section>
+  <h2>Insurance Type</h2>
+
+  <select [value]="selectedInsuranceType()?.toString() ?? ''" [disabled]="isConnecting()"
+    (change)="onInsuranceTypeChange($any($event.target).value)">
+    <option value="" disabled>Select insurance type</option>
+  
+    <option value="1">Third Party (TPL)</option>
+  
+    <option value="2">Comprehensive</option>
+  </select>
+
+  <button type="button" [disabled]="selectedInsuranceType() === null || isConnecting()" (click)="requestQuotes()">
+    @if (isConnecting()) {
+    Retrieving Quotes...
+    } @else {
+    Get Insurance Quotes
+    }
+  </button>
+</section>
+
+@if (isConnecting()) {
+<p>Retrieving insurance quotes...</p>
+}
+
+@if (errorMessage()) {
+<p>{{ errorMessage() }}</p>
+}
+
+@if (offers().length > 0) {
+<section>
+  <h2>
+    Insurance Offers -
+    @if (offersInsuranceType() === InsuranceType.TPL) {
+    Third Party (TPL)
+    } @else if (offersInsuranceType() === InsuranceType.Comprehensive) {
+    Comprehensive
+    }
+  </h2>
+
+  @for (offer of offers(); track offer.companyId) {
+  <article>
+    <h3>{{ offer.companyName }}</h3>
+    <p>Price: {{ offer.price }} SAR</p>
+  </article>
+  }
+</section>
+}
+
+@if (
+selectedInsuranceType() !== null &&
+getStatus(selectedInsuranceType()!) === 'completed' &&
+selectedOffers().length === 0
+) {
+<p>No insurance offers available for this type.</p>
+}
+
+@if (
+selectedInsuranceType() !== null &&
+getStatus(selectedInsuranceType()!) === 'failed' &&
+!isConnecting()
+) {
+<p>Unable to complete the request. You can try again.</p>
+}

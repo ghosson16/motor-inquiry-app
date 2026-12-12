@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { pastDateValidator, inquiryValidator } from './inquiry-form-validators';
-import { InquiryRequest, ApiResponse } from '../../models/inquiry.model';
+import { InquiryRequest } from '../../models/inquiry.model';
 import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
 import { InquiryApiService } from '../../services/inquiry-api.service';
 import { InquiryStateService } from '../../services/inquiry-state.service';
+import { InsuranceOffersService } from '../../services/insurance-offers.service';
 
 @Component({
   imports: [ReactiveFormsModule, LoadingSpinnerComponent],
@@ -22,6 +23,7 @@ export class InquiryFormComponent implements OnInit {
 
   private inquiryApi = inject(InquiryApiService);
   private inquiryState = inject(InquiryStateService);
+  private insuranceOffers = inject(InsuranceOffersService);
 
   isNavigating = computed(() => !!this.router.currentNavigation());
 
@@ -37,10 +39,15 @@ export class InquiryFormComponent implements OnInit {
       plateNumbers: [''],
       plateLetters: [''],
     },
-    { validators: [inquiryValidator] },
+    {
+      validators: [inquiryValidator],
+    },
   );
 
   ngOnInit(): void {
+    this.inquiryState.clearState();
+    this.insuranceOffers.clearState();
+
     this.inquiryForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       if (this.errorMessage()) {
         this.inquiryState.setErrorMessage(null);
