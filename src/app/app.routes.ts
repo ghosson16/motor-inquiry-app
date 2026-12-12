@@ -20,6 +20,13 @@ export const routes: Routes = [
     },
   },
   {
+    path: 'server-error',
+    loadComponent: () =>
+      import('./shared/server-error-state/server-error-state.component').then(
+        (m) => m.ServerErrorStateComponent,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'inquiry-form',
     pathMatch: 'full',

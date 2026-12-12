@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 export class ServerErrorStateComponent {
   private router = inject(Router);
 
-  reload() {
-    this.router.navigate(['/']);
+  goToInquiry(): void {
+    this.router.navigate(['/inquiry-form']);
   }
 }

@@ -1,5 +1,5 @@
-import { Component, input, signal } from '@angular/core';
-import { ApiResponse, InquiryResponse } from '../../models/inquiry.model';
+import { Component, input } from '@angular/core';
+import { InquiryResponse } from '../../models/inquiry.model';
 import { CitizenSectionComponent } from './citizen-section/citizen-section.component';
 import { AddressSectionComponent } from './address-section/address-section.component';
 import { VehicleSectionComponent } from './vehicle-section/vehicle-section.component';

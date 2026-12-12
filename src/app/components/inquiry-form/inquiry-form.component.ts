@@ -62,6 +62,24 @@ export class InquiryFormComponent implements OnInit {
       });
   }
 
+  private getErrorMessage(err: any): string {
+    const apiError = err?.error;
+
+    if (Array.isArray(apiError?.errors) && apiError.errors.length > 0) {
+      return apiError.errors.join(' - ');
+    }
+
+    if (typeof apiError?.message === 'string' && apiError.message.trim()) {
+      return apiError.message;
+    }
+
+    if (typeof apiError?.title === 'string' && apiError.title.trim()) {
+      return apiError.title;
+    }
+
+    return 'An error occurred while processing your inquiry.';
+  }
+
   onSubmit(): void {
     if (this.isLoading()) {
       return;
@@ -114,14 +132,7 @@ export class InquiryFormComponent implements OnInit {
             return;
           }
 
-          const apiError = err.error as Partial<ApiResponse<unknown>> | null;
-
-          const message =
-            apiError?.errors?.join(' - ') ||
-            apiError?.message ||
-            'An error occurred while processing your inquiry.';
-
-          this.inquiryState.setErrorMessage(message);
+          this.inquiryState.setErrorMessage(this.getErrorMessage(err));
         },
       });
   }
