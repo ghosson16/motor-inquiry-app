@@ -1,173 +1,160 @@
-<div class="form-wrapper">
+<div class="form-page">
   @if (isNavigating()) {
   <app-loading-spinner />
   }
 
-  <form class="inquiry-form" [formGroup]="inquiryForm" (ngSubmit)="onSubmit()">
-    @if (errorMessage()) {
-    <div class="error-banner">
-      <svg class="error-icon" fill="none" viewBox="0 0 24 24" width="22" height="22" stroke="currentColor"
-        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-        <line x1="12" y1="9" x2="12" y2="13" />
-        <line x1="12" y1="17" x2="12.01" y2="17" />
-      </svg>
+  <main class="form-shell">
+    <header class="form-heading">
+      <span class="eyebrow">MOTOR INQUIRY</span>
+      <h1>Vehicle Information</h1>
+      <p>Enter your details below to retrieve your vehicle information.</p>
+    </header>
 
-      <span>{{ errorMessage() }}</span>
-    </div>
-    }
-    <div class="form-group">
-      <label for="nationalId">National ID</label>
-
-      <input type="text" id="nationalId" name="nationalId" placeholder="Enter National ID"
-        formControlName="nationalId" />
-
-      @if (
-      inquiryForm.get('nationalId')?.touched &&
-      inquiryForm.get('nationalId')?.errors
-      ) {
-      @if (inquiryForm.get('nationalId')?.errors?.['required']) {
-      <small class="error-text">
-        National ID is required.
-      </small>
-      } @else if (inquiryForm.get('nationalId')?.errors?.['pattern']) {
-      <small class="error-text">
-        National ID must start with 1 or 2 and contain exactly 10 digits.
-      </small>
-      }
-      }
-    </div>
-
-    <div class="form-group">
-      <label for="dateOfBirth">Date of Birth</label>
-      <input type="date" id="dateOfBirth" name="dateOfBirth" formControlName="dateOfBirth" />
-
-      @if (
-      inquiryForm.get('dateOfBirth')?.touched &&
-      inquiryForm.get('dateOfBirth')?.errors
-      ) {
-      @if (inquiryForm.get('dateOfBirth')?.errors?.['required']) {
-      <small class="error-text">
-        Date of birth is required.
-      </small>
-      } @else if (
-      inquiryForm.get('dateOfBirth')?.errors?.['futureDateNotAllowed']
-      ) {
-      <small class="error-text">
-        Date of birth must be earlier than today.
-      </small>
-      } @else if (
-      inquiryForm.get('dateOfBirth')?.errors?.['invalidDate']
-      ) {
-      <small class="error-text">
-        Please enter a valid date.
-      </small>
-      }
-      }
-    </div>
-
-    <div class="toggle-container">
-      <label class="toggle-option">
-        <input type="radio" formControlName="inquiryType" value="sequence" />
-        <span>Sequence Number</span>
-      </label>
-      <label class="toggle-option">
-        <input type="radio" formControlName="inquiryType" value="plate" />
-        <span>Plate</span>
-      </label>
-    </div>
-
-    @if (inquiryForm.get('inquiryType')?.value === 'sequence') {
-    <div class="form-group">
-      <label for="sequenceNumber">Sequence Number</label>
-
-      <input type="text" id="sequenceNumber" name="sequenceNumber" placeholder="Enter Sequence Number"
-        formControlName="sequenceNumber" />
-
-      @if (
-      inquiryForm.errors?.['sequenceNumberRequired'] &&
-      inquiryForm.get('sequenceNumber')?.touched
-      ) {
-      <small class="error-text">
-        Sequence number is required.
-      </small>
-      }
-
-      @if (
-      inquiryForm.errors?.['sequenceNumberInvalid'] &&
-      inquiryForm.get('sequenceNumber')?.touched
-      ) {
-      <small class="error-text">
-        Sequence number must contain exactly 10 digits.
-      </small>
-      }
-    </div>
-    }
-
-    @if (inquiryForm.get('inquiryType')?.value === 'plate') {
-    <div class="plate-section">
-
-      <div class="form-group">
-        <label for="plateNumbers">Plate Number</label>
-
-        <input type="text" id="plateNumbers" name="plateNumbers" placeholder="e.g. 1234"
-          formControlName="plateNumbers" />
-
-        @if (
-        inquiryForm.errors?.['plateNumberRequired'] &&
-        inquiryForm.get('plateNumbers')?.touched
-        ) {
-        <small class="error-text">
-          Plate number is required.
-        </small>
-        }
+    <form class="inquiry-form" [formGroup]="inquiryForm" (ngSubmit)="onSubmit()" novalidate>
+      @if (errorMessage()) {
+      <div class="error-banner" role="alert" aria-live="polite">
+        <svg class="error-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4m0 4h.01" />
+        </svg>
+        <span>{{ errorMessage() }}</span>
       </div>
+      }
 
-      <div class="form-group">
-        <label for="plateLetters">Plate Letters</label>
+      <section class="form-section" aria-labelledby="personal-details-heading">
+        <div class="section-heading">
+          <span class="section-number">01</span>
+          <div>
+            <h2 id="personal-details-heading">Personal Details</h2>
+            <p>We use these details to verify your identity.</p>
+          </div>
+        </div>
 
-        <input type="text" id="plateLetters" name="plateLetters" placeholder="e.g. ABC"
-          formControlName="plateLetters" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="nationalId">National ID</label>
+            <input id="nationalId" type="text" inputmode="numeric" autocomplete="off" maxlength="10"
+              placeholder="Enter your 10-digit National ID" formControlName="nationalId"
+              [attr.aria-invalid]="inquiryForm.controls.nationalId.touched && inquiryForm.controls.nationalId.invalid"
+              aria-describedby="nationalId-error" />
+            @if (inquiryForm.controls.nationalId.touched && inquiryForm.controls.nationalId.errors) {
+            <div class="field-error" id="nationalId-error">
+              @if (inquiryForm.controls.nationalId.errors['required']) {
+              <span>National ID is required.</span>
+              } @else if (inquiryForm.controls.nationalId.errors['pattern']) {
+              <span>National ID must start with 1 or 2 and contain exactly 10 digits.</span>
+              }
+            </div>
+            }
+          </div>
 
-        @if (
-        inquiryForm.errors?.['plateLetterRequired'] &&
-        inquiryForm.get('plateLetters')?.touched
-        ) {
-        <small class="error-text">
-          Plate letters are required.
-        </small>
+          <div class="form-field">
+            <label for="dateOfBirth">Date of Birth</label>
+            <input id="dateOfBirth" type="date" autocomplete="bday" formControlName="dateOfBirth"
+              [attr.aria-invalid]="inquiryForm.controls.dateOfBirth.touched && inquiryForm.controls.dateOfBirth.invalid"
+              aria-describedby="dateOfBirth-error" />
+            @if (inquiryForm.controls.dateOfBirth.touched && inquiryForm.controls.dateOfBirth.errors) {
+            <div class="field-error" id="dateOfBirth-error">
+              @if (inquiryForm.controls.dateOfBirth.errors['required']) {
+              <span>Date of birth is required.</span>
+              } @else if (inquiryForm.controls.dateOfBirth.errors['futureDateNotAllowed']) {
+              <span>Date of birth must be earlier than today.</span>
+              } @else if (inquiryForm.controls.dateOfBirth.errors['invalidDate']) {
+              <span>Please enter a valid date.</span>
+              }
+            </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section vehicle-section" aria-labelledby="vehicle-details-heading">
+        <div class="section-heading">
+          <span class="section-number">02</span>
+          <div>
+            <h2 id="vehicle-details-heading">Vehicle Details</h2>
+            <p>Choose how you want to identify your vehicle.</p>
+          </div>
+        </div>
+
+        <fieldset class="inquiry-type-fieldset">
+          <legend>Search by</legend>
+          <div class="inquiry-type-toggle">
+            <label class="toggle-option">
+              <input type="radio" formControlName="inquiryType" value="sequence" />
+              <span>Sequence Number</span>
+            </label>
+            <label class="toggle-option">
+              <input type="radio" formControlName="inquiryType" value="plate" />
+              <span>Plate Number</span>
+            </label>
+          </div>
+        </fieldset>
+
+        @if (inquiryForm.controls.inquiryType.value === 'sequence') {
+        <div class="form-field conditional-field">
+          <label for="sequenceNumber">Sequence Number</label>
+          <input id="sequenceNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="10"
+            placeholder="Enter your 10-digit sequence number" formControlName="sequenceNumber"
+            [attr.aria-invalid]="inquiryForm.controls.sequenceNumber.touched && !!(inquiryForm.errors?.['sequenceNumberRequired'] || inquiryForm.errors?.['sequenceNumberInvalid'])"
+            aria-describedby="sequenceNumber-error" />
+          @if (inquiryForm.controls.sequenceNumber.touched && inquiryForm.errors?.['sequenceNumberRequired']) {
+          <div class="field-error" id="sequenceNumber-error">Sequence number is required.</div>
+          } @else if (inquiryForm.controls.sequenceNumber.touched && inquiryForm.errors?.['sequenceNumberInvalid']) {
+          <div class="field-error" id="sequenceNumber-error">Sequence number must contain exactly 10 digits.</div>
+          }
+        </div>
+        } @else if (inquiryForm.controls.inquiryType.value === 'plate') {
+        <div class="plate-fields conditional-field">
+          <div class="form-field">
+            <label for="plateNumbers">Plate Number</label>
+            <input id="plateNumbers" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234"
+              formControlName="plateNumbers"
+              [attr.aria-invalid]="inquiryForm.controls.plateNumbers.touched && !!inquiryForm.errors?.['plateNumberRequired']"
+              aria-describedby="plateNumbers-error" />
+            @if (inquiryForm.controls.plateNumbers.touched && inquiryForm.errors?.['plateNumberRequired']) {
+            <div class="field-error" id="plateNumbers-error">Plate number is required.</div>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="plateLetters">Plate Letters</label>
+            <input id="plateLetters" type="text" autocomplete="off" maxlength="3" placeholder="e.g. ABC"
+              formControlName="plateLetters"
+              [attr.aria-invalid]="inquiryForm.controls.plateLetters.touched && !!(inquiryForm.errors?.['plateLettersRequired'] || inquiryForm.errors?.['plateLettersLength'] || inquiryForm.errors?.['plateLettersFormat'])"
+              aria-describedby="plateLetters-error" />
+            @if (inquiryForm.controls.plateLetters.touched && inquiryForm.errors?.['plateLettersRequired']) {
+            <div class="field-error" id="plateLetters-error">Plate letters are required.</div>
+            } @else if (inquiryForm.controls.plateLetters.touched && inquiryForm.errors?.['plateLettersLength']) {
+            <div class="field-error" id="plateLetters-error">Plate letters must contain exactly 3 characters.</div>
+            } @else if (inquiryForm.controls.plateLetters.touched && inquiryForm.errors?.['plateLettersFormat']) {
+            <div class="field-error" id="plateLetters-error">Plate letters must contain English letters only.</div>
+            }
+          </div>
+        </div>
         }
-        
-        @if (
-        inquiryForm.errors?.['PlateLetterLength'] &&
-        inquiryForm.get('plateLetters')?.touched
-        ) {
-        <small class="error-text">
-          Plate letters must contain exactly 3 characters.
-        </small>
-        }
-        
-        @if (
-        inquiryForm.errors?.['PlateLetterFormat'] &&
-        inquiryForm.get('plateLetters')?.touched
-        ) {
-        <small class="error-text">
-          Plate letters must contain English letters only.
-        </small>
-        }
+      </section>
 
+      <div class="form-actions">
+        <button type="submit" class="submit-button" [disabled]="isLoading() || isNavigating()">
+          @if (isLoading()) {
+          <span class="button-content">
+            <span class="button-spinner" aria-hidden="true"></span>
+            Processing...
+          </span>
+          } @else {
+          <span class="button-content">
+            Submit Inquiry
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </span>
+          }
+        </button>
+        <p class="form-note">Your information is used only to process this vehicle inquiry.</p>
       </div>
-
-    </div>
-    }
-    <div>
-      <button type="submit" class="submit-btn" [disabled]="isLoading() || isNavigating()">
-        @if (isLoading()) {
-        Processing...
-        } @else {
-        Inquiry
-        }
-      </button>
-    </div>
-  </form>
+    </form>
+  </main>
 </div>

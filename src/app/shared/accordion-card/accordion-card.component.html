@@ -1,21 +1,26 @@
-<div class="accordion-card">
-  <div class="accordion-header" (click)="toggle()">
-    <div class="accordion-title">
-      <span class="icon-symbol"><i [class]="iconClass()"></i></span>
-      <h3>{{ title() }}</h3>
-    </div>
-    <span class="arrow">
+<section class="accordion-card">
+  <button
+    class="accordion-header"
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="isOpen()"
+  >
+    <span class="accordion-title">
+      <span class="icon-symbol" aria-hidden="true"><i [class]="iconClass()"></i></span>
+      <span class="title-text">{{ title() }}</span>
+    </span>
+    <span class="arrow" aria-hidden="true">
       @if (isOpen()) {
-        <i class="bi bi-chevron-compact-up"></i>
+        <i class="bi bi-chevron-up"></i>
       } @else {
-        <i class="bi bi-chevron-compact-down"></i>
+        <i class="bi bi-chevron-down"></i>
       }
     </span>
-  </div>
+  </button>
 
   @if (isOpen()) {
     <div class="accordion-body">
       <ng-content />
     </div>
   }
-</div>
+</section>

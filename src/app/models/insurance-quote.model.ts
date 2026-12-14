@@ -1,12 +1,12 @@
 export interface InsuranceQuoteRequest {
   sequenceNumber: string;
-  insuranceType: number;
+  insuranceType: InsuranceType;
 }
 
 export interface InsuranceQuote {
   companyId: number;
   companyName: string;
-  insuranceType: number;
+  insuranceType: InsuranceType;
   price: number;
 }
 

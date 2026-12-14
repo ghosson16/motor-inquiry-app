@@ -1,70 +1,138 @@
-<div class="results-container">
-  <app-citizen-section [citizenData]="result().citizen" />
-  <app-address-section [addressesData]="result().addresses" />
-  <app-vehicle-section [vehicleData]="result().vehicle" />
-</div>
+<main class="result-page">
+  <div class="result-layout">
+    <section class="vehicle-details" aria-label="Inquiry details">
+      <app-citizen-section [citizenData]="result().citizen" />
+      <app-address-section [addressesData]="result().addresses" />
+      <app-vehicle-section [vehicleData]="result().vehicle" />
+    </section>
 
-<section>
-  <h2>Insurance Type</h2>
+    <section class="insurance-panel" aria-labelledby="insurance-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NEXT STEP</p>
+          <h1 id="insurance-title">Insurance Offers</h1>
+          <p class="section-description">
+            Choose an insurance type to retrieve matching offers for this vehicle.
+          </p>
+        </div>
 
-  <select [value]="selectedInsuranceType()?.toString() ?? ''" [disabled]="isConnecting()"
-    (change)="onInsuranceTypeChange($any($event.target).value)">
-    <option value="" disabled>Select insurance type</option>
-  
-    <option value="1">Third Party (TPL)</option>
-  
-    <option value="2">Comprehensive</option>
-  </select>
+      </div>
 
-  <button type="button" [disabled]="selectedInsuranceType() === null || isConnecting()" (click)="requestQuotes()">
-    @if (isConnecting()) {
-    Retrieving Quotes...
-    } @else {
-    Get Insurance Quotes
-    }
-  </button>
-</section>
+      <fieldset class="insurance-options" [disabled]="isConnecting()">
+        <legend>Insurance type</legend>
 
-@if (isConnecting()) {
-<p>Retrieving insurance quotes...</p>
-}
+        <div class="option-grid">
+          <label
+            class="insurance-option"
+            [class.selected]="selectedInsuranceType() === InsuranceType.TPL"
+          >
+            <input
+              type="radio"
+              name="insuranceType"
+              [value]="InsuranceType.TPL"
+              [checked]="selectedInsuranceType() === InsuranceType.TPL"
+              (change)="onInsuranceTypeChange('1')"
+            />
+            <span class="option-content">
+              <span class="option-title">Third Party</span>
+              <span class="option-description">TPL Insurance</span>
+            </span>
+            <span class="selection-indicator" aria-hidden="true"></span>
+          </label>
 
-@if (errorMessage()) {
-<p>{{ errorMessage() }}</p>
-}
+          <label
+            class="insurance-option"
+            [class.selected]="selectedInsuranceType() === InsuranceType.Comprehensive"
+          >
+            <input
+              type="radio"
+              name="insuranceType"
+              [value]="InsuranceType.Comprehensive"
+              [checked]="selectedInsuranceType() === InsuranceType.Comprehensive"
+              (change)="onInsuranceTypeChange('2')"
+            />
+            <span class="option-content">
+              <span class="option-title">Comprehensive</span>
+              <span class="option-description">Full Coverage</span>
+            </span>
+            <span class="selection-indicator" aria-hidden="true"></span>
+          </label>
+        </div>
+      </fieldset>
 
-@if (offers().length > 0) {
-<section>
-  <h2>
-    Insurance Offers -
-    @if (offersInsuranceType() === InsuranceType.TPL) {
-    Third Party (TPL)
-    } @else if (offersInsuranceType() === InsuranceType.Comprehensive) {
-    Comprehensive
-    }
-  </h2>
+      <div class="action-row">
+        <button
+          class="primary-button"
+          type="button"
+          [disabled]="!canRequestQuotes()"
+          (click)="requestQuotes()"
+        >
+          @if (isConnecting()) {
+            <span class="button-spinner" aria-hidden="true"></span>
+            Retrieving offers…
+          } @else {
+            Show Offers
+          }
+        </button>
 
-  @for (offer of offers(); track offer.companyId) {
-  <article>
-    <h3>{{ offer.companyName }}</h3>
-    <p>Price: {{ offer.price }} SAR</p>
-  </article>
-  }
-</section>
-}
+        <button class="secondary-button" type="button" (click)="cancel()">
+          Cancel
+        </button>
+      </div>
 
-@if (
-selectedInsuranceType() !== null &&
-getStatus(selectedInsuranceType()!) === 'completed' &&
-selectedOffers().length === 0
-) {
-<p>No insurance offers available for this type.</p>
-}
+      @if (isConnecting()) {
+        <p class="status-message loading-message" role="status">
+          Your request is being processed. Offers will appear here as soon as each
+          insurance company responds.
+        </p>
+      }
 
-@if (
-selectedInsuranceType() !== null &&
-getStatus(selectedInsuranceType()!) === 'failed' &&
-!isConnecting()
-) {
-<p>Unable to complete the request. You can try again.</p>
-}
+      @if (errorMessage()) {
+        <p class="status-message error-message" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      @if (selectedOffers().length > 0) {
+        <section class="offers-section" aria-live="polite">
+          <div class="offers-heading">
+            <div>
+              <h2>{{ selectedInsuranceTypeLabel() }} Offers</h2>
+              <p>Offers received so far</p>
+            </div>
+            <span class="offer-count">{{ selectedOffers().length }}</span>
+          </div>
+
+          <div class="offers-list">
+            @for (offer of selectedOffers(); track offer.companyId) {
+              <article class="offer-card">
+                <div class="company-details">
+                  <h3>{{ offer.companyName }}</h3>
+                  <p>Insurance provider</p>
+                </div>
+                <p class="offer-price">
+                  {{ offer.price | number: '1.2-2' }}
+                  <span>SAR</span>
+                </p>
+              </article>
+            }
+          </div>
+
+          @if (isConnecting()) {
+            <p class="more-offers-note">
+              More offers may arrive while the request is processing.
+            </p>
+          }
+        </section>
+      } @else if (selectedStatus() === 'completed') {
+        <p class="status-message empty-message">
+          No insurance offers were returned for this type.
+        </p>
+      } @else if (selectedStatus() === 'failed' && !isConnecting()) {
+        <p class="status-message error-message" role="alert">
+          Unable to complete the request. You can try again.
+        </p>
+      }
+    </section>
+  </div>
+</main>

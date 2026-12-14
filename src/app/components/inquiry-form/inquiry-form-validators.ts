@@ -1,5 +1,8 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+const isNonEmptyString = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0;
+
 export const inquiryValidator: ValidatorFn = (
   control: AbstractControl,
 ): ValidationErrors | null => {
@@ -9,31 +12,33 @@ export const inquiryValidator: ValidatorFn = (
   const plateLetters = control.get('plateLetters')?.value;
 
   if (inquiryType === 'sequence') {
-    if (!sequenceNumber?.trim()) {
+    if (!isNonEmptyString(sequenceNumber)) {
       return { sequenceNumberRequired: true };
     }
 
     if (!/^[0-9]{10}$/.test(sequenceNumber.trim())) {
       return { sequenceNumberInvalid: true };
     }
+
+    return null;
   }
 
   if (inquiryType === 'plate') {
     const errors: ValidationErrors = {};
 
-    if (!plateNumbers?.trim()) {
+    if (!isNonEmptyString(plateNumbers)) {
       errors['plateNumberRequired'] = true;
     }
 
-    if (!plateLetters?.trim()) {
-      errors['plateLetterRequired'] = true;
+    if (!isNonEmptyString(plateLetters)) {
+      errors['plateLettersRequired'] = true;
     } else {
       const letters = plateLetters.trim();
 
       if (letters.length !== 3) {
-        errors['PlateLetterLength'] = true;
+        errors['plateLettersLength'] = true;
       } else if (!/^[A-Za-z]{3}$/.test(letters)) {
-        errors['PlateLetterFormat'] = true;
+        errors['plateLettersFormat'] = true;
       }
     }
 
@@ -45,10 +50,14 @@ export const inquiryValidator: ValidatorFn = (
 
 export function pastDateValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
-    const value = control.value;
+    const value: unknown = control.value;
 
-    if (!value) {
+    if (value === null || value === undefined || value === '') {
       return null;
+    }
+
+    if (typeof value !== 'string') {
+      return { invalidDate: true };
     }
 
     const selectedDate = new Date(`${value}T00:00:00`);
@@ -60,9 +69,6 @@ export function pastDateValidator(): ValidatorFn {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (selectedDate >= today) {
-      return { futureDateNotAllowed: true };
-    }
-    return null;
+    return selectedDate >= today ? { futureDateNotAllowed: true } : null;
   };
 }

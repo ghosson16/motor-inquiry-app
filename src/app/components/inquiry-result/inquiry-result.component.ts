@@ -1,74 +1,100 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { InquiryResponse } from '../../models/inquiry.model';
-import { CitizenSectionComponent } from './citizen-section/citizen-section.component';
-import { AddressSectionComponent } from './address-section/address-section.component';
-import { VehicleSectionComponent } from './vehicle-section/vehicle-section.component';
+import {
+  InsuranceQuoteRequest,
+  InsuranceType,
+} from '../../models/insurance-quote.model';
 import { InsuranceOffersService } from '../../services/insurance-offers.service';
-import { InsuranceQuoteRequest, InsuranceType } from '../../models/insurance-quote.model';
+import { AddressSectionComponent } from './address-section/address-section.component';
+import { CitizenSectionComponent } from './citizen-section/citizen-section.component';
+import { VehicleSectionComponent } from './vehicle-section/vehicle-section.component';
 
 @Component({
-  imports: [CitizenSectionComponent, AddressSectionComponent, VehicleSectionComponent],
+  imports: [
+    DecimalPipe,
+    CitizenSectionComponent,
+    AddressSectionComponent,
+    VehicleSectionComponent,
+  ],
   selector: 'app-inquiry-result',
   styleUrl: './inquiry-result.component.css',
   templateUrl: './inquiry-result.component.html',
 })
 export class InquiryResultComponent {
-  result = input.required<InquiryResponse>();
+  readonly result = input.required<InquiryResponse>();
 
-  private insuranceOffersService = inject(InsuranceOffersService);
+  private readonly insuranceOffersService = inject(InsuranceOffersService);
+  private readonly router = inject(Router);
 
   readonly offers = this.insuranceOffersService.offers;
   readonly isConnecting = this.insuranceOffersService.isConnecting;
   readonly statuses = this.insuranceOffersService.statuses;
   readonly errorMessage = this.insuranceOffersService.errorMessage;
-
+  readonly selectedInsuranceType = this.insuranceOffersService.selectedInsuranceType;
   readonly InsuranceType = InsuranceType;
-
-  readonly selectedInsuranceType = computed(
-    () =>
-      this.insuranceOffersService.selectedInsuranceType() ??
-      this.offers()[0]?.insuranceType ??
-      null,
-  );
 
   readonly selectedOffers = computed(() => {
     const type = this.selectedInsuranceType();
 
-    if (type === null) {
-      return [];
-    }
-
-    return this.offers().filter((offer) => offer.insuranceType === type);
+    return type === null
+      ? []
+      : this.offers().filter((offer) => offer.insuranceType === type);
   });
 
-  readonly offersInsuranceType = computed(() => {
-    return this.offers()[0]?.insuranceType ?? null;
+  readonly selectedInsuranceTypeLabel = computed(() => {
+    switch (this.selectedInsuranceType()) {
+      case InsuranceType.TPL:
+        return 'Third Party (TPL)';
+      case InsuranceType.Comprehensive:
+        return 'Comprehensive';
+      default:
+        return '';
+    }
+  });
+
+  readonly selectedStatus = computed(() => {
+    const type = this.selectedInsuranceType();
+    return type === null ? 'not-requested' : this.statuses()[type];
+  });
+
+  readonly canRequestQuotes = computed(() => {
+    const sequenceNumber = this.result().vehicle.sequenceNumber?.trim();
+
+    return (
+      this.selectedInsuranceType() !== null &&
+      !!sequenceNumber &&
+      !this.isConnecting()
+    );
   });
 
   onInsuranceTypeChange(value: string): void {
-    this.insuranceOffersService.selectedInsuranceType.set(
-      value ? (Number(value) as InsuranceType) : null,
-    );
+    const type = Number(value);
+
+    if (type === InsuranceType.TPL || type === InsuranceType.Comprehensive) {
+      this.selectedInsuranceType.set(type);
+    }
   }
 
-  async requestQuotes(): Promise<void> {
+  requestQuotes(): void {
     const insuranceType = this.selectedInsuranceType();
+    const sequenceNumber = this.result().vehicle.sequenceNumber?.trim();
 
-    if (insuranceType === null || this.isConnecting()) {
+    if (!insuranceType || !sequenceNumber || this.isConnecting()) {
       return;
     }
 
     const request: InsuranceQuoteRequest = {
-      sequenceNumber: this.result().vehicle.sequenceNumber,
+      sequenceNumber,
       insuranceType,
     };
 
-    await this.insuranceOffersService.requestQuotes(request);
+    void this.insuranceOffersService.requestQuotes(request);
   }
 
-  getStatus(type: InsuranceType) {
-    return this.statuses()[type];
+  cancel(): void {
+    void this.router.navigateByUrl('/inquiry-form');
   }
-  
 }

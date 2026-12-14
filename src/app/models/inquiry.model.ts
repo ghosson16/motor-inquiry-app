@@ -14,12 +14,12 @@ export interface ApiResponse<T> {
 }
 
 export interface InquiryResponse {
-  citizen: citizen;
-  addresses: address[];
-  vehicle: vehicle;
+  citizen: Citizen;
+  addresses: Address[];
+  vehicle: Vehicle;
 }
 
-export interface citizen {
+export interface Citizen {
   nationalId: string;
   dateOfBirth: string;
   fullName: string;
@@ -27,19 +27,19 @@ export interface citizen {
   nationality: string;
 }
 
-export interface address {
+export interface Address {
   street: string;
   city: string;
   buildingNumber: string;
 }
 
-export interface vehicle {
+export interface Vehicle {
   sequenceNumber: string;
   plateNumbers: string;
   plateLetters: string;
   make: string;
   model: string;
-  modelYear: string;
+  modelYear: number;
   color: string;
   chassisNumber: string;
 }

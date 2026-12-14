@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { AccordionCardComponent } from '../../../shared/accordion-card/accordion-card.component';
-import { vehicle } from '../../../models/inquiry.model';
+import { Vehicle } from '../../../models/inquiry.model';
 
 @Component({
   imports: [AccordionCardComponent],
@@ -9,5 +9,5 @@ import { vehicle } from '../../../models/inquiry.model';
   templateUrl: './vehicle-section.component.html',
 })
 export class VehicleSectionComponent {
-  vehicleData = input<vehicle | undefined>();
+  vehicleData = input<Vehicle | undefined>();
 }

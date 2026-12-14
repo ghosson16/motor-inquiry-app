@@ -1,22 +1,28 @@
 <app-accordion-card title="Personal Information" iconClass="bi bi-person">
   <div class="info-grid">
-    <span class="label">Full Name:</span>
-    <span class="value">{{ citizenData()?.fullName }}</span>
-  </div>
-  <div class="info-item">
-    <span class="label">National Id:</span>
-    <span class="value">{{ citizenData()?.nationalId }}</span>
-  </div>
-  <div class="info-item">
-    <span class="label">Date of Birth:</span>
-    <span class="value">{{ citizenData()?.dateOfBirth }}</span>
-  </div>
-  <div class="info-item">
-    <span class="label">Gender:</span>
-    <span class="value">{{ citizenData()?.gender }}</span>
-  </div>
-  <div class="info-item">
-    <span class="label">Nationality:</span>
-    <span class="value">{{ citizenData()?.nationality }}</span>
+    <div class="info-item info-item-wide">
+      <span class="label">Full Name</span>
+      <span class="value">{{ citizenData()?.fullName }}</span>
+    </div>
+
+    <div class="info-item">
+      <span class="label">National ID</span>
+      <span class="value">{{ citizenData()?.nationalId }}</span>
+    </div>
+
+    <div class="info-item">
+      <span class="label">Date of Birth</span>
+      <span class="value">{{ citizenData()?.dateOfBirth }}</span>
+    </div>
+
+    <div class="info-item">
+      <span class="label">Gender</span>
+      <span class="value">{{ citizenData()?.gender }}</span>
+    </div>
+
+    <div class="info-item">
+      <span class="label">Nationality</span>
+      <span class="value">{{ citizenData()?.nationality }}</span>
+    </div>
   </div>
 </app-accordion-card>

@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+
 import { InquiryRequest, InquiryResponse } from '../models/inquiry.model';
 
 interface InquirySessionState {
@@ -14,6 +15,7 @@ export class InquiryStateService {
 
   readonly payload = signal<InquiryRequest | null>(null);
   readonly result = signal<InquiryResponse | null>(null);
+
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
@@ -45,7 +47,7 @@ export class InquiryStateService {
     this.loading.set(false);
     this.errorMessage.set(null);
 
-    sessionStorage.removeItem(this.storageKey);
+    this.removeStoredState();
   }
 
   private saveState(): void {
@@ -54,23 +56,68 @@ export class InquiryStateService {
       result: this.result(),
     };
 
-    sessionStorage.setItem(this.storageKey, JSON.stringify(state));
+    try {
+      sessionStorage.setItem(this.storageKey, JSON.stringify(state));
+    } catch (error) {
+      console.warn('Unable to save inquiry session state:', error);
+    }
   }
 
   private restoreState(): void {
-    const savedState = sessionStorage.getItem(this.storageKey);
+    let savedState: string | null;
+
+    try {
+      savedState = sessionStorage.getItem(this.storageKey);
+    } catch (error) {
+      console.warn('Unable to read inquiry session state:', error);
+      return;
+    }
 
     if (!savedState) {
       return;
     }
 
     try {
-      const state: InquirySessionState = JSON.parse(savedState);
+      const parsedState: unknown = JSON.parse(savedState);
 
-      this.payload.set(state.payload);
-      this.result.set(state.result);
+      if (!this.isSessionState(parsedState)) {
+        this.removeStoredState();
+        return;
+      }
+
+      this.payload.set(parsedState.payload);
+      this.result.set(parsedState.result);
     } catch {
+      this.removeStoredState();
+    }
+  }
+
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+  }
+
+  private isSessionState(value: unknown): value is InquirySessionState {
+    if (!this.isRecord(value)) {
+      return false;
+    }
+
+    if (!('payload' in value) || !('result' in value)) {
+      return false;
+    }
+
+    const payload = value['payload'];
+    const result = value['result'];
+
+    return (
+      (payload === null || this.isRecord(payload)) && (result === null || this.isRecord(result))
+    );
+  }
+
+  private removeStoredState(): void {
+    try {
       sessionStorage.removeItem(this.storageKey);
+    } catch (error) {
+      console.warn('Unable to remove inquiry session state:', error);
     }
   }
 }

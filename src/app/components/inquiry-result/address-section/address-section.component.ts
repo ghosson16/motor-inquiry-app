@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { address } from '../../../models/inquiry.model';
+import { Address } from '../../../models/inquiry.model';
 import { AccordionCardComponent } from '../../../shared/accordion-card/accordion-card.component';
 
 @Component({
@@ -9,5 +9,5 @@ import { AccordionCardComponent } from '../../../shared/accordion-card/accordion
   templateUrl: './address-section.component.html',
 })
 export class AddressSectionComponent {
-  addressesData = input<address[] | undefined>();
+  addressesData = input<Address[] | undefined>();
 }

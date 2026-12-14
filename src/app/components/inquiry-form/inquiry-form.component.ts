@@ -1,36 +1,36 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
-import { pastDateValidator, inquiryValidator } from './inquiry-form-validators';
 import { InquiryRequest } from '../../models/inquiry.model';
-import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
 import { InquiryApiService } from '../../services/inquiry-api.service';
 import { InquiryStateService } from '../../services/inquiry-state.service';
 import { InsuranceOffersService } from '../../services/insurance-offers.service';
+import { LoadingSpinnerComponent } from '../../shared/loading-spinner/loading-spinner.component';
+import { inquiryValidator, pastDateValidator } from './inquiry-form-validators';
 
 @Component({
-  imports: [ReactiveFormsModule, LoadingSpinnerComponent],
   selector: 'app-inquiry-form',
-  styleUrl: './inquiry-form.component.css',
+  imports: [ReactiveFormsModule, LoadingSpinnerComponent],
   templateUrl: './inquiry-form.component.html',
+  styleUrl: './inquiry-form.component.css',
 })
 export class InquiryFormComponent implements OnInit {
-  private formBuilder = inject(FormBuilder);
-  private router = inject(Router);
-  private destroyRef = inject(DestroyRef);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
-  private inquiryApi = inject(InquiryApiService);
-  private inquiryState = inject(InquiryStateService);
-  private insuranceOffers = inject(InsuranceOffersService);
+  private readonly inquiryApi = inject(InquiryApiService);
+  private readonly inquiryState = inject(InquiryStateService);
+  private readonly insuranceOffers = inject(InsuranceOffersService);
 
-  isNavigating = computed(() => !!this.router.currentNavigation());
+  readonly isNavigating = computed(() => !!this.router.currentNavigation());
+  readonly errorMessage = this.inquiryState.errorMessage;
+  readonly isLoading = this.inquiryState.loading;
 
-  errorMessage = this.inquiryState.errorMessage;
-  isLoading = this.inquiryState.loading;
-
-  inquiryForm = this.formBuilder.group(
+  readonly inquiryForm = this.formBuilder.group(
     {
       nationalId: ['', [Validators.required, Validators.pattern('^[12][0-9]{9}$')]],
       dateOfBirth: ['', [Validators.required, pastDateValidator()]],
@@ -54,41 +54,22 @@ export class InquiryFormComponent implements OnInit {
       }
     });
 
-    this.inquiryForm
-      .get('inquiryType')
-      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+    this.inquiryForm.controls.inquiryType.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((type) => {
         if (type === 'sequence') {
-          this.inquiryForm.get('plateNumbers')?.reset('');
-          this.inquiryForm.get('plateLetters')?.reset('');
+          this.inquiryForm.controls.plateNumbers.reset('');
+          this.inquiryForm.controls.plateLetters.reset('');
         } else if (type === 'plate') {
-          this.inquiryForm.get('sequenceNumber')?.reset('');
+          this.inquiryForm.controls.sequenceNumber.reset('');
         }
 
         this.inquiryForm.updateValueAndValidity();
       });
   }
 
-  private getErrorMessage(err: any): string {
-    const apiError = err?.error;
-
-    if (Array.isArray(apiError?.errors) && apiError.errors.length > 0) {
-      return apiError.errors.join(' - ');
-    }
-
-    if (typeof apiError?.message === 'string' && apiError.message.trim()) {
-      return apiError.message;
-    }
-
-    if (typeof apiError?.title === 'string' && apiError.title.trim()) {
-      return apiError.title;
-    }
-
-    return 'An error occurred while processing your inquiry.';
-  }
-
   onSubmit(): void {
-    if (this.isLoading()) {
+    if (this.isLoading() || this.isNavigating()) {
       return;
     }
 
@@ -98,7 +79,6 @@ export class InquiryFormComponent implements OnInit {
     }
 
     const formData = this.inquiryForm.getRawValue();
-
     const payload: InquiryRequest = {
       nationalId: formData.nationalId,
       dateOfBirth: formData.dateOfBirth,
@@ -121,26 +101,60 @@ export class InquiryFormComponent implements OnInit {
 
           if (response.isSuccess && response.data) {
             this.inquiryState.setResult(response.data);
-            this.router.navigate(['/result']);
+            void this.router.navigate(['/result']);
             return;
           }
 
           const message =
-            response.errors?.join(' - ') || response.message || 'No inquiry results found.';
+            response.errors?.filter(Boolean).join(' - ') ||
+            response.message ||
+            'No inquiry results found.';
 
           this.inquiryState.setErrorMessage(message);
         },
-
-        error: (err) => {
+        error: (error: unknown) => {
           this.inquiryState.setLoading(false);
 
-          if (err.status === 0 || err.status >= 500) {
-            this.router.navigate(['/server-error']);
+          if (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) {
+            void this.router.navigate(['/server-error']);
             return;
           }
 
-          this.inquiryState.setErrorMessage(this.getErrorMessage(err));
+          this.inquiryState.setErrorMessage(this.getErrorMessage(error));
         },
       });
+  }
+
+  private getErrorMessage(error: unknown): string {
+    if (!(error instanceof HttpErrorResponse) || !this.isRecord(error.error)) {
+      return 'An error occurred while processing your inquiry.';
+    }
+
+    const apiError = error.error;
+    const errors = apiError['errors'];
+
+    if (Array.isArray(errors)) {
+      const messages = errors.filter(
+        (message): message is string => typeof message === 'string' && message.trim().length > 0,
+      );
+
+      if (messages.length > 0) {
+        return messages.join(' - ');
+      }
+    }
+
+    for (const field of ['message', 'title']) {
+      const message = apiError[field];
+
+      if (typeof message === 'string' && message.trim().length > 0) {
+        return message;
+      }
+    }
+
+    return 'An error occurred while processing your inquiry.';
+  }
+
+  private isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
   }
 }

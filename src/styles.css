@@ -1,7 +1,36 @@
-/* You can add global styles to this file, and also import other style files */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
-* {
+/* Global design tokens */
+:root {
+  color-scheme: light;
+  --color-primary: #286f9f;
+  --color-primary-hover: #205b83;
+  --color-text: #1c3044;
+  --color-muted: #718094;
+  --color-border: #e3eaf0;
+  --color-surface: #ffffff;
+  --color-page: #f8fafc;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: var(--color-page);
+  color: var(--color-text);
   font-family:
+    Inter,
     system-ui,
     -apple-system,
     BlinkMacSystemFont,
@@ -13,11 +42,19 @@
     'Open Sans',
     'Helvetica Neue',
     sans-serif;
-  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-body {
-  background-color: #f8fafc;
-  margin: 0;
-  padding: 0;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
